@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout — Fashion Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-indigo-600">Fashion Store</h1>
+    <a href="./index.html" class="text-sm text-indigo-600 hover:underline">← Continue Shopping</a>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Cart Items -->
+    <section class="lg:col-span-2 bg-white shadow rounded-xl p-6">
+      <h2 class="text-lg font-semibold mb-4">Your Cart</h2>
+      <div id="checkoutItems" class="divide-y divide-gray-200"></div>
+    </section>
+
+    <!-- Summary -->
+    <aside class="bg-white shadow rounded-xl p-6 h-fit">
+      <h2 class="text-lg font-semibold mb-4">Order Summary</h2>
+      <div id="orderSummary" class="space-y-3 text-sm text-gray-700"></div>
+      <hr class="my-4"/>
+      <button id="payBtn"
+        class="w-full py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">
+        Proceed to Payment
+      </button>
+    </aside>
+  </main>
+
+  <script>
+    /* ---------- Checkout Script ---------- */
+    const CART_KEY = 'fs_demo_cart_v1';
+    const cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+
+    const products = [
+      { id:'p1', title:'Ribbed Knit Sweater', price:1799 },
+      { id:'p2', title:'Denim Jacket — Classic', price:2599 },
+      { id:'p3', title:'Tailored Chinos', price:1499 },
+      { id:'p4', title:'Everyday Sneakers', price:3299 },
+      { id:'p5', title:'Floral Midi Dress', price:2199 },
+      { id:'p6', title:'Wool Overcoat', price:6999 },
+      { id:'p7', title:'Casual Tee Pack (2)', price:899 },
+      { id:'p8', title:'Leather Crossbody Bag', price:3899 },
+    ];
+
+    const checkoutItems = document.getElementById('checkoutItems');
+    const orderSummary = document.getElementById('orderSummary');
+    const payBtn = document.getElementById('payBtn');
+
+    function renderCheckout() {
+      const items = Object.values(cart);
+      if (items.length === 0) {
+        checkoutItems.innerHTML = `
+          <p class="text-gray-500 text-center py-10">
+            Your cart is empty.<br>
+            <a href="./index.html" class="text-indigo-600 underline">Go back to shop</a>
+          </p>`;
+        orderSummary.innerHTML = '';
+        payBtn.disabled = true;
+        payBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        return;
+      }
+
+      let subtotal = 0;
+      checkoutItems.innerHTML = items.map(ci => {
+        const p = products.find(x => x.id === ci.id);
+        const lineTotal = p.price * ci.qty;
+        subtotal += lineTotal;
+        return `
+          <div class="flex justify-between items-center py-4">
+            <div>
+              <p class="font-medium">${p.title}</p>
+              <p class="text-sm text-gray-500">Qty: ${ci.qty} | Size: ${ci.size || 'M'}</p>
+            </div>
+            <span class="font-semibold">₹${lineTotal}</span>
+          </div>`;
+      }).join('');
+
+      const shipping = subtotal > 3000 ? 0 : 149;
+      const total = subtotal + shipping;
+
+      orderSummary.innerHTML = `
+        <div class="flex justify-between"><span>Subtotal</span><span>₹${subtotal}</span></div>
+        <div class="flex justify-between"><span>Shipping</span><span>${shipping === 0 ? 'Free' : '₹' + shipping}</span></div>
+        <div class="flex justify-between font-semibold text-lg mt-2">
+          <span>Total</span><span>₹${total}</span>
+        </div>`;
+    }
+
+    renderCheckout();
+
+    payBtn.addEventListener('click', () => {
+      alert('✅ Payment successful! Thank you for shopping with us.');
+      localStorage.removeItem(CART_KEY);
+      window.location.href = './index.html';
+    });
+  </script>
+</body>
+</html>

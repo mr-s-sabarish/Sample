@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fashion</title>
+
+    <!-- Font Awesome Cdn Link -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+        integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Aos Cdn Link -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"
+        integrity="sha512-1cK78a1o+ht2JcaW6g8OXYwqpev9+6GqOkz9xmBN9iUUhIndKtxwILGWYOSibOKjLsEdjyjZvYDq/cZwNeak0w=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Google fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet" />
+
+    <!-- Tailwind Css  -->
+    <!-- <link rel="stylesheet" href="./output.css" /> -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Noto+Serif:ital,wght@0,100..900;1,100..900&display=swap");
+
+        body {
+            font-family: "Josefin Sans", sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Hamburger animation */
+        .hamburger span {
+            display: block;
+            width: 1.5rem;
+            height: 0.125rem;
+            margin: 0.4rem auto;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: currentColor;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        /* Mobile menu slide + fade */
+        .mobile-menu {
+            max-height: 0;
+            opacity: 0;
+            /* height: 100vh; */
+            transform: translateX(-100%);
+            /* overflow: hidden; */
+            transition: all 0.5s ease-in-out;
+        }
+
+        .mobile-menu.open {
+            /* max-height: 1000px; */
+            /* enough for nav links */
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .pop {
+            animation: popup 0.5s linear forwards;
+        }
+
+        @keyframes popup {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .popout {
+            animation: popout 0.4s linear backwards;
+        }
+
+        @keyframes popout {
+            from {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            to {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .marquee-inner {
+            display: flex;
+            width: fit-content;
+            animation: marqueeScroll linear infinite;
+            animation-duration: 20s;
+            /* Adjust based on number of cards */
+        }
+
+        @keyframes marqueeScroll {
+            0% {
+                transform: translateX(0%);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+
+
+    <style>
+        /* Small polished tweaks */
+        /* .card-hover {
+            transition: transform .18s ease, box-shadow .18s ease;
+        } */
+        /* 
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px rgba(2, 6, 23, 0.12);
+        } */
+
+        .no-scroll {
+            overflow: hidden;
+        }
+
+        .glass {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.6));
+        }
+
+        .thumb-active {
+            outline: 2px solid rgba(99, 102, 241, 0.9);
+        }
+    </style>
+</head>
+
+<body class="antialiased bg-white text-black">
+
+    <!-- Cart drawer -->
+    <aside id="cartDrawer"
+        class="fixed right-0 top-0 h-full w-full sm:w-96 z-50 transform translate-x-full transition-transform bg-white shadow-2xl">
+        <div class="p-6 border-b flex items-center justify-between">
+            <h3 class="text-lg font-semibold">Your Cart</h3>
+            <button id="closeCart">✕</button>
+        </div>
+        <div id="cartItems" class="p-4 space-y-4 overflow-y-auto" style="max-height: calc(100% - 160px);"></div>
+        <div class="p-4 border-t">
+            <div class="flex items-center justify-between mb-4">
+                <div class="text-sm text-gray-600">Subtotal</div>
+                <div id="cartSubtotal" class="font-semibold">₹0</div>
+            </div>
+            <button id="checkoutBtn"
+                class="w-full py-3 rounded-lg bg-pink-500 text-white font-semibold">Checkout</button>
+        </div>
+    </aside>
+
+    <!-- Navbar  -->
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white backdrop-blur w-full mx-auto">
+        <div class="flex items-center justify-between p-3">
+            <!-- Logo -->
+            <a class="" href="./index.html">
+                <img class="h-8" src="./Assets/logo.png" alt="logo" />
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex space-x-2 md:space-x-3 lg:space-x-5 text-sm font-medium">
+                <!-- Home with Dropdown -->
+                <div class="relative">
+                    <!-- Parent Button -->
+                    <button
+                        class="relative inline-block text-black after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-gray-200 after:transition-all after:duration-300 hover:after:w-full cursor-pointer">
+                        <a href="./index.html">Home</a>
+                        <i id="homeToggle" class="fa-solid fa-caret-down"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <ul id="homeMenu" class="absolute hidden bg-white shadow-lg mt-2 rounded w-40">
+                        <!-- <li>
+                <a
+                  href="./index.html"
+                  class="block px-4 py-2 hover:bg-gray-50 hover:text-gray-800"
+                >
+                  Home 1
+                </a>
+              </li> -->
+
+                        <li>
+                            <a href="./Home/Home1.html"
+                                class="block px-4 py-2 text-black hover:bg-gray-50 hover:text-gray-800 tr">
+                                Home 2
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- About Us -->
+                <a href="./About/About.html"
+                    class="relative inline-block text-black after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-gray-200 after:transition-all after:duration-300 hover:after:w-full">
+                    Men
+                </a>
+
+                <!-- Services -->
+                <a href="./Service/Service.html"
+                    class="relative inline-block text-black after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-gray-200 after:transition-all after:duration-300 hover:after:w-full">
+                    Women
+                </a>
+                <!-- Events -->
+                <a href="./Event/Event.html"
+                    class="relative inline-block text-black after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-gray-200 after:transition-all after:duration-300 hover:after:w-full">
+                    Shop
+                </a>
+                <!-- Contact -->
+                <a href="./Contact/Contact.html"
+                    class="relative inline-block text-black after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-gray-200 after:transition-all after:duration-300 hover:after:w-full">
+                    Contact
+                </a>
+                <!-- Dashboard -->
+                <a href="./Dashboard/Dashboard.html"
+                    class="relative inline-block text-black after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-gray-200 after:transition-all after:duration-300 hover:after:w-full">
+                    Dashboard
+                </a>
+            </nav>
+            <!-- login & cart -->
+            <div class="flex text-sm gap-4 font-medium">
+                <div class="relative flex">
+                    <button id="cartToggle" class="relative inline-flex items-center p-3 rounded-lg hover:bg-gray-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor">
+                            <path d="M3 3h2l.4 2M7 13h10l4-8H5.4" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        <span id="cartCount"
+                            class="absolute -top-1 -right-1 bg-pink-500 text-white text-xs rounded-full px-1.5">0</span>
+                    </button>
+                    <a class="flex items-center gap-2 rounded-3xl text-sm transform hover:scale-95 transition duration-200 ease-out"
+                        href="./Signin.html"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Hamburger -->
+                <button id="hamburger" class="hamburger cursor-pointer lg:hidden focus:outline-none" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+
+
+        </div>
+
+        <!-- Mobile Menu -->
+        <nav id="mobileMenu" class="mobile-menu h-screen lg:hidden shadow-md">
+            <ul class="flex flex-col space-y-4 p-3 text-sm font-medium h-screen md:w-1/2 bg-white">
+                <!-- Home dropDown  -->
+                <div class="relative">
+                    <button
+                        class="flex items-center gap-1 w-full text-left hover:text-gray-800 transition-colors lg:hidden">
+                        <a href="./index.html">Home</a>
+                        <i id="mobileToggle" class="fa-solid fa-caret-down"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <ul id="mobileLink" class="hidden bg-white mt-2 rounded w-full md:absolute">
+                        <li>
+                            <a href="./404.html" class="block px-2 py-2 hover:bg-gray-50 hover:text-gray-800">
+                                Home 1
+                            </a>
+                        </li>
+                        <li class=""></li>
+                        <li>
+                            <a href="./Home/Home1.html" class="block px-2 py-2 hover:bg-gray-50 hover:text-gray-800">
+                                Home 2
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- About Us -->
+                <li>
+                    <a href="./About/About.html" class="nav-link block hover:text-gray-800 transition-colors">About
+                        Us</a>
+                </li>
+                <!-- Services -->
+                <li>
+                    <a href="./Service/Service.html"
+                        class="nav-link block hover:text-gray-800 transition-colors">Services</a>
+                </li>
+                <!-- Events -->
+                <li>
+                    <a href="./Event/Event.html" class="nav-link block hover:text-gray-800 transition-colors">Events</a>
+                </li>
+                <!-- Contact -->
+                <li>
+                    <a href="./Contact/Contact.html"
+                        class="nav-link block hover:text-gray-800 transition-colors">Contact</a>
+                </li>
+                <!-- Dashboard -->
+                <li>
+                    <a href="./Dashboard/Dashboard.html"
+                        class="nav-link block hover:text-gray-800 transition-colors">Dashboard</a>
+                </li>
+                <li>
+                    <button id="book" class="nav-link text-gray-500 block hover:text-gray-800 transition-colors">
+                        Book Now
+                    </button>
+                </li>
+                <li>
+                    <a href="./Signin.html"
+                        class="flex items-center gap-2 nav-link hover:text-gray-800 transition-colors"><svg
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="size-5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                        Login</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Dropdown script  -->
+        <script>
+            const homeToggle = document.getElementById("homeToggle");
+            const homeMenu = document.getElementById("homeMenu");
+
+            homeToggle.addEventListener("click", () => {
+                homeMenu.classList.toggle("hidden");
+            });
+
+            const mobileToggle = document.getElementById("mobileToggle");
+            const mobileLink = document.getElementById("mobileLink");
+
+            // Home dropdown toggle (mobile only)
+            mobileToggle.addEventListener("click", () => {
+                mobileLink.classList.toggle("hidden");
+            });
+
+            // Optional: close menu if clicked outside
+            window.addEventListener("click", (e) => {
+                if (!homeToggle.contains(e.target) && !homeMenu.contains(e.target)) {
+                    homeMenu.classList.add("hidden");
+                }
+            });
+        </script>
+    </header>
+
+
+    <!-- Header -->
+    <header class="z-40 bg-white/75 backdrop-blur border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-4">
+                    <a href="#" class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 bg-gradient-to-br from-pink-500 to-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">
+                            FS</div>
+                        <div class="hidden sm:block">
+                            <div class="font-semibold">Fashion Store</div>
+                            <div class="text-xs text-gray-500">Modern UI demo</div>
+                        </div>
+                    </a>
+                    <div class="hidden md:block">
+                        <input id="search" type="search" placeholder="Search items, e.g. 'denim jacket'"
+                            class="w-72 px-3 py-2 rounded-lg border border-gray-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class=" mx-auto px-4 sm:px-6 lg:px-8 py-8 overflow-hidden">
+        <section class="mb-6">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-bold">Trending in Fashion</h1>
+                <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <div>Sort</div>
+                    <select id="sort" class="px-2 py-1 rounded border border-gray-200">
+                        <option value="featured">Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="rating">Top Rated</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products grid -->
+        <section id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Cards rendered by JS -->
+        </section>
+    </main>
+
+    <!-- Product Modal (hidden) -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center px-4">
+        <div class="absolute inset-0 bg-black/50" data-close></div>
+        <div class="relative max-w-4xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-6">
+                <div class="flex flex-col gap-3">
+                    <div id="modalGallery"
+                        class="h-80 bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center">
+                        <!-- main image -->
+                        <img id="modalMainImg" class="w-full h-full object-contain" src="" alt="product image" />
+                    </div>
+                    <div id="modalThumbs" class="flex gap-2 overflow-x-auto"></div>
+                </div>
+
+                <div class="p-1 md:p-6">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h2 id="modalTitle" class="text-xl font-semibold"></h2>
+                            <div id="modalBadge" class="mt-2 text-sm text-gray-500"></div>
+                        </div>
+                        <button data-close class="text-gray-500 hover:text-gray-700">✕</button>
+                    </div>
+
+                    <p id="modalDesc" class="mt-4 text-gray-600"></p>
+
+                    <div class="mt-4 flex items-center gap-4">
+                        <div class="text-2xl font-bold" id="modalPrice"></div>
+                        <div class="text-sm text-gray-500 line-through" id="modalOldPrice"></div>
+                        <div class="ml-auto flex items-center gap-2 text-sm text-gray-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path
+                                    d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.37 2.45a1 1 0 00-.364 1.118l1.286 3.957c.3.921-.755 1.688-1.54 1.118l-3.37-2.45a1 1 0 00-1.176 0l-3.37 2.45c-.784.57-1.84-.197-1.54-1.118l1.286-3.957a1 1 0 00-.364-1.118L2.063 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69L9.05 2.927z" />
+                            </svg>
+                            <span id="modalRating">4.6</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex items-center gap-3">
+                        <label class="text-sm">Size</label>
+                        <select id="modalSize" class="px-2 py-1 rounded border border-gray-200">
+                            <option>XS</option>
+                            <option>S</option>
+                            <option selected>M</option>
+                            <option>L</option>
+                            <option>XL</option>
+                        </select>
+
+                        <label class="ml-4 text-sm">Qty</label>
+                        <input id="modalQty" type="number" min="1" value="1"
+                            class="w-20 px-2 py-1 rounded border border-gray-200" />
+                    </div>
+
+                    <div class="mt-6 flex gap-3">
+                        <button id="addToCartBtn"
+                            class="flex-1 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700">Add
+                            to cart</button>
+                        <button id="buyNowBtn" class="py-3 px-4 rounded-lg border border-gray-200">Buy now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart drawer -->
+    <aside id="cartDrawer"
+        class="fixed right-0 top-0 h-full w-full sm:w-96 z-50 transform translate-x-full transition-transform bg-white shadow-2xl">
+        <div class="p-4 border-b flex items-center justify-between">
+            <h3 class="text-lg font-semibold">Your Cart</h3>
+            <button id="closeCart">✕</button>
+        </div>
+        <div id="cartItems" class="p-4 space-y-4 overflow-y-auto" style="max-height: calc(100% - 160px);"></div>
+        <div class="p-4 border-t">
+            <div class="flex items-center justify-between mb-4">
+                <div class="text-sm text-gray-600">Subtotal</div>
+                <div id="cartSubtotal" class="font-semibold">₹0</div>
+            </div>
+            <button id="checkoutBtn"
+                class="w-full py-3 rounded-lg bg-pink-500 text-white font-semibold">Checkout</button>
+        </div>
+    </aside>
+
+    <!-- Toast area -->
+    <div id="toast" class="fixed left-4 bottom-4 z-50"></div>
+
+    <script>
+        /* ---------- Sample product data ---------- */
+        const products = [
+            {
+                id: 'p1', title: 'Ribbed Knit Sweater', price: 1799, oldPrice: 2499, rating: 4.7,
+                desc: 'Soft ribbed knit sweater — cozy fit, great for city styling.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914079-1b42e7f0f2b6?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=2ac1c2c49d8a0f8b3ab3e6b4f0c0d6f1',
+                    'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=6a6b2d0b6b9e3f6b2c2a5e3f1a9d4c3e',
+                    'https://images.unsplash.com/photo-1520975914020-b7d1a6c3f90b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=bd3fd9e4b2b1b9c1ded9c3b6e1f0a2c5'
+                ]
+            },
+            {
+                id: 'p2', title: 'Denim Jacket — Classic', price: 2599, oldPrice: 3499, rating: 4.5,
+                desc: 'Timeless denim jacket with reinforced stitching and brushed finish.',
+                images: [
+                    'https://images.unsplash.com/photo-1541099649106-0c57f3d2b3d1?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=8c3b3e4c1e3a0b7a2a2c0d9e3f4a6b7c',
+                    'https://images.unsplash.com/photo-1503342452485-86f7a7b9a7aa?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=43b2c3a1d6e9e7a3b4f5c6d7a8b9c0d1',
+                    'https://images.unsplash.com/photo-1520975914083-1d3a3c3b1e4f?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=74c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6'
+                ]
+            },
+            {
+                id: 'p3', title: 'Tailored Chinos', price: 1499, oldPrice: 1799, rating: 4.4,
+                desc: 'Slim-fit chinos — breathable, stretch fabric, perfect for smart-casual.',
+                images: [
+                    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=3b4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f',
+                    'https://images.unsplash.com/photo-1520975914099-2d3a4b5c6d7e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e'
+                ]
+            },
+            {
+                id: 'p4', title: 'Everyday Sneakers', price: 3299, oldPrice: null, rating: 4.8,
+                desc: 'Minimalist sneakers with cushioned insole and traction outsole.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914108-3a4b5c6d7e8f?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcdef1234567890abcdef1234567890',
+                    'https://images.unsplash.com/photo-1520975914115-4a5b6c7d8e9f?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=123456abcdef7890abcdef1234567890'
+                ]
+            },
+            {
+                id: 'p5', title: 'Floral Midi Dress', price: 2199, oldPrice: 2799, rating: 4.6,
+                desc: 'Flowy midi dress with delicate floral print and side pockets.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914122-5b6c7d8e9f0a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d',
+                    'https://images.unsplash.com/photo-1520975914129-6c7d8e9f0a1b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9f8e7d6c5b4a3c2d1e0f1a2b3c4d5e6f'
+                ]
+            },
+            {
+                id: 'p6', title: 'Wool Overcoat', price: 6999, oldPrice: 8999, rating: 4.9,
+                desc: 'Structured wool overcoat — refined silhouette and warm lining.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914136-7d8e9f0a1b2c?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcdefabcdefabcdefabcdefabcdefab',
+                    'https://images.unsplash.com/photo-1520975914143-8e9f0a1b2c3d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=12312312312312312312312312312312'
+                ]
+            },
+            {
+                id: 'p7', title: 'Casual Tee Pack (2)', price: 899, oldPrice: 1299, rating: 4.3,
+                desc: 'Soft cotton tees — great as basics and layering pieces.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914150-9f0a1b2c3d4e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcdef11121314151617181920212223',
+                    'https://images.unsplash.com/photo-1520975914157-0a1b2c3d4e5f?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=333222111000999888777666555444333'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+            {
+                id: 'p8', title: 'Leather Crossbody Bag', price: 3899, oldPrice: 4999, rating: 4.5,
+                desc: 'Compact crossbody bag with adjustable strap and multiple compartments.',
+                images: [
+                    'https://images.unsplash.com/photo-1520975914164-1b2c3d4e5f6a?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0f1e2d3c4b5a6f7e8d9c0b1a2c3d4e5f',
+                    'https://images.unsplash.com/photo-1520975914171-2c3d4e5f6a7b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b'
+                ]
+            },
+        ];
+
+        /* ---------- Cart state (persisted) ---------- */
+        const CART_KEY = 'fs_demo_cart_v1';
+        let cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+
+        /* ---------- Utilities ---------- */
+        const q = s => document.querySelector(s);
+        const qa = s => document.querySelectorAll(s);
+
+        function toast(msg) {
+            const t = document.createElement('div');
+            t.className = 'mb-2 px-4 py-2 rounded bg-black text-white shadow';
+            t.textContent = msg;
+            document.getElementById('toast').appendChild(t);
+            setTimeout(() => { t.remove(); }, 2500);
+        }
+
+        /* ---------- Rendering products ---------- */
+        function renderProducts(list = products) {
+            const container = q('#productsGrid');
+            container.innerHTML = '';
+            list.forEach(p => {
+                const el = document.createElement('article');
+                el.className = 'bg-white rounded-2xl p-4 card-hover transition-transform transform';
+                el.innerHTML = `
+          <div class="aspect-[4/3] rounded-lg overflow-hidden mb-3 bg-gray-100">
+            <img src="${p.images[0]}" alt="${p.title}" class="w-full h-full object-cover img-cover" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-sm font-semibold">${p.title}</h3>
+            <div class="flex items-center gap-2">
+              <div class="font-bold">₹${p.price}</div>
+              ${p.oldPrice ? `<div class="text-xs text-gray-400 line-through">₹${p.oldPrice}</div>` : ''}
+              <div class="ml-auto flex items-center gap-1 text-sm text-gray-600">⭐ ${p.rating}</div>
+            </div>
+            <p class="text-xs text-gray-500 line-clamp-2">${p.desc}</p>
+            <div class="mt-3 flex gap-2">
+              <button data-id="${p.id}" class="viewBtn flex-1 py-2 rounded-lg border border-gray-200">View</button>
+              <button data-id="${p.id}" class="addBtn bg-pink-500 text-white px-3 py-2 rounded-lg">Add</button>
+            </div>
+          </div>
+        `;
+                container.appendChild(el);
+            });
+
+            // attach listeners
+            qa('.viewBtn').forEach(b => b.addEventListener('click', e => openProductModal(e.currentTarget.dataset.id)));
+            qa('.addBtn').forEach(b => b.addEventListener('click', e => { addToCart(e.currentTarget.dataset.id, 1); }));
+        }
+
+        /* ---------- Product modal logic ---------- */
+        function openProductModal(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            q('#modalMainImg').src = p.images[0];
+            q('#modalTitle').textContent = p.title;
+            q('#modalDesc').textContent = p.desc;
+            q('#modalPrice').textContent = '₹' + p.price;
+            q('#modalOldPrice').textContent = p.oldPrice ? '₹' + p.oldPrice : '';
+            q('#modalRating').textContent = p.rating;
+            q('#modalQty').value = 1;
+
+            const thumbs = q('#modalThumbs');
+            thumbs.innerHTML = '';
+            p.images.forEach(src => {
+                const t = document.createElement('img');
+                t.src = src; t.className = 'w-20 h-20 rounded-lg object-cover cursor-pointer border';
+                t.addEventListener('click', () => { q('#modalMainImg').src = src; });
+                thumbs.appendChild(t);
+            });
+
+            // add to cart handler
+            const addBtn = q('#addToCartBtn');
+            addBtn.onclick = () => {
+                const qty = parseInt(q('#modalQty').value || '1');
+                addToCart(p.id, qty, q('#modalSize').value);
+                closeModal();
+            };
+
+            // show modal
+            q('#productModal').classList.remove('hidden');
+            document.documentElement.classList.add('no-scroll');
+        }
+
+        function closeModal() {
+            q('#productModal').classList.add('hidden');
+            document.documentElement.classList.remove('no-scroll');
+        }
+
+        // modal close triggers
+        document.addEventListener('click', e => {
+            if (e.target.matches('[data-close]')) closeModal();
+        });
+
+        /* ---------- Cart logic ---------- */
+        function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+
+        function addToCart(id, qty = 1, size = 'M') {
+            if (!cart[id]) cart[id] = { id, qty: 0, size };
+            cart[id].qty += qty;
+            cart[id].size = size;
+            saveCart();
+            renderCart();
+            toast('Added to cart');
+        }
+
+        function updateQty(id, newQty) {
+            if (!cart[id]) return;
+            if (newQty <= 0) delete cart[id]; else cart[id].qty = newQty;
+            saveCart(); renderCart();
+        }
+
+        function removeFromCart(id) { delete cart[id]; saveCart(); renderCart(); }
+
+        function cartItemsDetailed() {
+            return Object.values(cart).map(ci => {
+                const p = products.find(x => x.id === ci.id);
+                return { ...ci, product: p };
+            });
+        }
+
+        function cartSubtotal() {
+            return cartItemsDetailed().reduce((s, it) => s + (it.product.price * it.qty), 0);
+        }
+
+        function renderCart() {
+            const drawer = q('#cartDrawer');
+            const itemsContainer = q('#cartItems');
+            itemsContainer.innerHTML = '';
+            const items = cartItemsDetailed();
+            if (items.length === 0) {
+                itemsContainer.innerHTML = '<div class="text-center text-gray-500 py-12">Your cart is empty</div>';
+            } else {
+                items.forEach(it => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center gap-3';
+                    div.innerHTML = `
+            <img src="${it.product.images[0]}" class="w-16 h-16 rounded-lg object-cover" />
+            <div class="flex-1">
+              <div class="text-sm font-semibold">${it.product.title}</div>
+              <div class="text-xs text-gray-500">Size: ${it.size}</div>
+              <div class="mt-1 flex items-center gap-2 text-sm">
+                <button data-id="${it.id}" class="decBtn px-2 py-1 rounded border">-</button>
+                <div class="px-2">${it.qty}</div>
+                <button data-id="${it.id}" class="incBtn px-2 py-1 rounded border">+</button>
+              </div>
+            </div>
+            <div class="text-sm font-semibold">₹${it.product.price * it.qty}</div>
+            <button data-id="${it.id}" class="ml-2 text-sm text-red-500 removeBtn">Remove</button>
+          `;
+                    itemsContainer.appendChild(div);
+                });
+            }
+            q('#cartSubtotal').textContent = '₹' + cartSubtotal();
+            q('#cartCount').textContent = Object.values(cart).reduce((s, c) => s + c.qty, 0);
+
+            // listeners for inc/dec/remove
+            qa('.incBtn').forEach(b => b.addEventListener('click', e => { const id = e.currentTarget.dataset.id; updateQty(id, cart[id].qty + 1); }));
+            qa('.decBtn').forEach(b => b.addEventListener('click', e => { const id = e.currentTarget.dataset.id; updateQty(id, cart[id].qty - 1); }));
+            qa('.removeBtn').forEach(b => b.addEventListener('click', e => { const id = e.currentTarget.dataset.id; removeFromCart(id); }));
+        }
+
+        /* ---------- Drawer toggle ---------- */
+        const cartToggle = q('#cartToggle');
+        const cartDrawer = q('#cartDrawer');
+        cartToggle.addEventListener('click', () => { cartDrawer.classList.remove('translate-x-full'); renderCart(); });
+        q('#closeCart').addEventListener('click', () => { cartDrawer.classList.add('translate-x-full'); });
+
+        /* ---------- Search & Sort ---------- */
+        q('#search').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = products.filter(p => p.title.toLowerCase().includes(term) || p.desc.toLowerCase().includes(term));
+            renderProducts(filtered);
+        });
+
+        q('#sort').addEventListener('change', (e) => {
+            const val = e.target.value;
+            let sorted = [...products];
+            if (val === 'price-asc') sorted.sort((a, b) => a.price - b.price);
+            if (val === 'price-desc') sorted.sort((a, b) => b.price - a.price);
+            if (val === 'rating') sorted.sort((a, b) => b.rating - a.rating);
+            renderProducts(sorted);
+        });
+
+        /* ---------- Checkout (demo) ---------- */
+        q('#checkoutBtn').addEventListener('click', () => {
+            if (Object.keys(cart).length === 0) { toast('Cart is empty'); return; }
+            toast('Checkout demo — implement payment integration.');
+        });
+
+        // modal close with Escape
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); cartDrawer.style.transform = 'translateX(100%)'; } });
+
+        /* ---------- Init ---------- */
+        renderProducts();
+        renderCart();
+
+        // small responsive tweak: close modal/drawer on nav click
+        window.addEventListener('resize', () => { });
+
+        /* ---------- Checkout (navigate to checkout page) ---------- */
+        q('#checkoutBtn').addEventListener('click', () => {
+            if (Object.keys(cart).length === 0) {
+                toast('Cart is empty');
+                return;
+            }
+            // Save cart to localStorage and go to checkout page
+            saveCart();
+            window.location.href = './checkout.html';
+        });
+
+
+    </script>
+
+
+
+
+    <!-- Aos Animation  -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"
+        integrity="sha512-A7AYk1fGKX6S2SsHywmPkrnzTZHrgiVT7GcQkLGDe2ev0aWb8zejytzS8wjo7PGEXKqJOrjQ4oORtnimIRZBtw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script>
+        AOS.init({
+            duration: 800,
+            // delay: 200, // default delay for all elements
+            once: false,
+            mirror: true,
+        });
+    </script>
+
+    <script>
+        const hamburger = document.getElementById("hamburger");
+        const mobileMenu = document.getElementById("mobileMenu");
+        const links = mobileMenu.querySelectorAll(".nav-link");
+
+        hamburger.addEventListener("click", () => {
+            hamburger.classList.toggle("active");
+            mobileMenu.classList.toggle("open");
+        });
+
+        links.forEach((link) => {
+            link.addEventListener("click", () => {
+                hamburger.classList.remove("active");
+                mobileMenu.classList.remove("open");
+            });
+        });
+
+        // Optional: close menu if clicked outside
+        window.addEventListener("click", (e) => {
+            if (!homeToggle.contains(e.target) && !homeMenu.contains(e.target)) {
+                homeMenu.classList.add("hidden");
+            }
+        });
+
+        /* ---------- Checkout (navigate to checkout page) ---------- */
+        const checkoutBtn = q('#checkoutBtn');
+
+        checkoutBtn.addEventListener('click', () => {
+            if (Object.keys(cart).length === 0) {
+                toast('Cart is empty');
+                return;
+            }
+
+            // Ensure the latest cart data is stored
+            saveCart();
+
+            // Small delay to ensure localStorage write completes before redirect
+            checkoutBtn.disabled = true;
+            checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            toast('Redirecting to checkout...');
+
+            setTimeout(() => {
+                window.location.href = './checkout.html';
+            }, 300);
+        });
+
+
+
+    </script>
+</body>
+
+</html>
