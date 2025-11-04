@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Scroll Promo Banner</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  .scroll-container {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .scroll-content {
+    display: inline-block;
+    animation: scroll-left 18s linear infinite;
+  }
+
+  /* Pause on hover */
+  .scroll-container:hover .scroll-content {
+    animation-play-state: paused;
+  }
+
+  @keyframes scroll-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+</head>
+
+<body class="bg-gray-100 flex justify-center py-10">
+
+<div class="scroll-container bg-black text-white py-2 w-full font-semibold">
+  <div class="scroll-content">
+
+    <span class="px-8 text-sm md:text-base">🚚 Free Shipping</span>
+    <span class="px-8 text-sm md:text-base">💥 50% Off Orders Above ₹5000</span>
+    <span class="px-8 text-sm md:text-base">🔄 10-Day Replacement Guarantee</span>
+    <span class="px-8 text-sm md:text-base">⭐ Premium Quality Products</span>
+    <span class="px-8 text-sm md:text-base">🛡 Secure Payments</span>
+    <span class="px-8 text-sm md:text-base">📦 Cash on Delivery Available</span>
+    <span class="px-8 text-sm md:text-base">🎁 Free Gifts on Orders Above ₹7000</span>
+    <span class="px-8 text-sm md:text-base">🔥 Limited-Time Festive Sale!</span>
+
+    <!-- Duplicate for perfect loop -->
+    <span class="px-8 text-sm md:text-base">🚚 Free Shipping</span>
+    <span class="px-8 text-sm md:text-base">💥 50% Off Orders Above ₹5000</span>
+    <span class="px-8 text-sm md:text-base">🔄 10-Day Replacement Guarantee</span>
+    <span class="px-8 text-sm md:text-base">⭐ Premium Quality Products</span>
+    <span class="px-8 text-sm md:text-base">🛡 Secure Payments</span>
+    <span class="px-8 text-sm md:text-base">📦 Cash on Delivery Available</span>
+    <span class="px-8 text-sm md:text-base">🎁 Free Gifts on Orders Above ₹7000</span>
+    <span class="px-8 text-sm md:text-base">🔥 Limited-Time Festive Sale!</span>
+
+  </div>
+</div>
+
+</body>
+</html>
